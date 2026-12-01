@@ -3068,16 +3068,52 @@ def _run_business_chat(question, database_path, source_root, config, *, history=
         finally:
             timing["question_investigation_seconds"] += time.monotonic() - began
 
-    def deduction_originals():
-        if (not review_deductions or inventory_state is not None or not answer or failure or truncated
+    def deduction_originals(text, manifest):
+        if (not review_deductions or inventory_state is not None or not text or failure or truncated
                 or has_answer_instructions or history_context or semantic_review_state
-                or (answer_manifest or {}).get("framework_ids")
+                or (manifest or {}).get("framework_ids")
                 or identity_blocks_analysis(business_map.get("source_identity", {}))):
             return []
-        original_ids = (answer_manifest or {}).get("source_ids", [])
-        if not set(_REFERENCE.findall(answer)) <= set(original_ids):
+        original_ids = (manifest or {}).get("source_ids", [])
+        if not set(_REFERENCE.findall(text)) <= set(original_ids):
             return []
         return [sent_pages[identifier] for identifier in original_ids]
+
+    def deduction_after_shortage(reply, manifest, investigation):
+        if (not review_deductions or reply.truncated or answer or discovery_pending or pending_model_actions
+                or pending_compaction_ids or not investigation.get("can_answer") or investigation.get("planned_actions")
+                or any(investigation.get("pending_work", {}).values())
+                or not _source_shortage_reply(_REFERENCE.sub("", reply.text))):
+            return None
+        originals = deduction_originals(reply.text, manifest)
+        if not originals:
+            return None
+        proof = inspect_sources(originals)
+        if not proof.closed_answer:
+            return None
+        # Each program must be the unique implementation in this exact index.
+        # Reject unseen obligations; only the incoming amounts of this conditional
+        # transformation can remain as unknown inputs.
+        programs = {program.name: program.path for program, _ in proof.decisions}
+        targets = [{"target": name, "callee_path": path} for name, path in programs.items()]
+        if not _unique_literal_targets(database_path, source_root, overview["snapshot_id"], targets):
+            return None
+        current = _with_historical_gaps(investigation, investigation_obligation_ledger)
+        allowed = {(program.path, step.operand) for program, step in proof.decisions if step.kind == "subtract"}
+        allowed.update((program.path, field) for program, step in proof.decisions
+                       for field in (step.receiver, step.guard[0]))
+        versions = {p["relative_path"]: p["source_sha256"] for p in originals}
+        for gap in current.get("open_gaps", []):
+            if (gap.get("obligation_batch_key") or gap.get("kind") != "inputs"
+                    or gap.get("reason") != "input_source_not_located"):
+                return None
+            item = next((r for r in current.get("required_items", []) if r["kind"] == "inputs"), {})
+            sources = item.get("unknown_input_sources", [])
+            if (not sources or item.get("missing_count") != 0 or len(sources) != item.get("unknown_input_count")
+                    or any(versions.get(row["relative_path"]) != row.get("source_sha256")
+                           or (row["relative_path"], row["field"]) not in allowed for row in sources)):
+                return None
+        return proof.closed_answer
 
     def verified_literal_path(originals):
         if (not originals or pending_compaction_ids
@@ -3085,7 +3121,7 @@ def _run_business_chat(question, database_path, source_root, config, *, history=
             return None
         from local_literal_call_path import prove_literal_call_path
         proof = prove_literal_call_path(question, originals, source_session=source_session,
-                                       answer=answer, answer_language=answer_language)
+                                       answer=answer, answer_language=answer_language, correct_draft_boundary=True)
         if proof and _unique_literal_targets(database_path, source_root, overview["snapshot_id"], proof["calls"]):
             return proof
         return None
@@ -3101,7 +3137,7 @@ def _run_business_chat(question, database_path, source_root, config, *, history=
     def check_remaining_rule_batches(investigation, payload):
         if not (investigation.get("pending_work") or {}).get("rule_path_count"):
             return investigation, False
-        originals = deduction_originals()
+        originals = deduction_originals(answer, answer_manifest)
         proof = verified_literal_path(originals)
         if not proof:
             return investigation, False
@@ -4425,6 +4461,9 @@ def _run_business_chat(question, database_path, source_root, config, *, history=
                     failure = "INVALID_INVESTIGATION_ACTION"
                     break
                 if not action:
+                    recovered = deduction_after_shortage(reply, visible, current_investigation)
+                    if recovered:
+                        reply = replace(reply, text=recovered)
                     supplied_set = visible.get("working_set") or {}
                     source_gap = (discovery_pending or not _bound_source_ids(visible)
                         or not (supplied_set.get("physical_complete") and supplied_set.get("closure_complete"))
@@ -5023,7 +5062,7 @@ def _run_business_chat(question, database_path, source_root, config, *, history=
     # still needs the normal delivery and verification semantics.
     proven_sequence = None
     literal_path_proof = None
-    originals = deduction_originals()
+    originals = deduction_originals(answer, answer_manifest)
     if originals:
         proven_sequence = inspect_sources(originals).closed_answer
         if not proven_sequence and not any((last_investigation or {}).get("pending_work", {}).values()):

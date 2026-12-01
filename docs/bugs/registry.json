@@ -10324,6 +10324,87 @@
       ],
       "verification_scope": "source_offline",
       "limitations": "验证中性 Git 测试仓库的数据准备和既有字节不匹配检查。未改变在线或本地产品行为。"
+    },
+    {
+      "id": "BUG-20261201-001",
+      "title": "末级退款比较包含等号时仍保留旧草稿的跳过条件",
+      "symptom": "同一题只将末级退款比较由 < 改为 <=，旧草稿仍写相等时保留80。普通工作台交付了与三份已读原文矛盾的部分回答。",
+      "root_cause": "旧校验能识别草稿条件不符，却不能修正单一等号差异。修复只在三份原文闭合、程序身份唯一且草稿其他步骤可核对时，按源码重新生成条件和最终金额。",
+      "status": "fixed",
+      "evidence": [
+        "docs/reports/2026-12-01-windows-local-answers/accuracy-before.json",
+        "docs/reports/2026-12-01-windows-local-answers/accuracy-after.json"
+      ],
+      "regressions": [
+        {
+          "kind": "python",
+          "test_id": "test_local_deduction_boundaries.LocalDeductionBoundaryTests.test_workbench_corrects_strict_draft_when_equality_applies"
+        },
+        {
+          "kind": "python",
+          "test_id": "test_local_deduction_boundaries.LocalDeductionBoundaryTests.test_opposite_draft_boundary_is_replaced_only_for_a_complete_linked_path"
+        },
+        {
+          "kind": "python",
+          "test_id": "test_desktop_deduction_boundary_smoke.DesktopDeductionBoundarySmokeTests.test_compiled_smoke_contract_rejects_stale_equal_balance_and_repeated_deferral"
+        }
+      ],
+      "verification_scope": "source_offline",
+      "limitations": "普通本地工作台和中性源码的离线对照。公司模型、实际资料库和办公室设备仍需同包验证。"
+    },
+    {
+      "id": "BUG-20261201-002",
+      "title": "跨程序扣费算例把固定金额当作可任意赋值的输入",
+      "symptom": "源码明写扣10或10.25，完整答案却按20演算，给出错误的应收50。",
+      "root_cause": "旧算例固定使用20和80。现在区分源码数值和输入字段，使用十进制计算余款。各程序中同名输入无法区分时，保留规则并省去含混的数值例子。",
+      "status": "fixed",
+      "evidence": [
+        "docs/reports/2026-12-01-windows-local-answers/accuracy-before.json",
+        "docs/reports/2026-12-01-windows-local-answers/accuracy-after.json"
+      ],
+      "regressions": [
+        {
+          "kind": "python",
+          "test_id": "test_local_deduction_boundaries.LocalDeductionBoundaryTests.test_workbench_corrects_fixed_debit_arithmetic_including_decimals"
+        },
+        {
+          "kind": "python",
+          "test_id": "test_local_deduction_boundaries.LocalDeductionBoundaryTests.test_same_named_inputs_in_different_programs_get_no_conflicting_numeric_example"
+        }
+      ],
+      "verification_scope": "source_offline",
+      "limitations": "普通本地工作台和中性源码的离线对照。公司模型、实际资料库和办公室设备仍需同包验证。"
+    },
+    {
+      "id": "BUG-20261201-003",
+      "title": "两份扣费原件已齐时仍因一句源码不足重复等待模型",
+      "symptom": "两份原件、调用目标和金额路径均已查明，模型返回源码不足，工作台重复询问后才用已有原文给出答案。",
+      "root_cause": "模型报告证据不足时，普通问答先检查是否存在足以解释全部步骤的唯一原文路径，核对版本、范围及剩余调查工作。缺失或同名实现仍需继续调查。",
+      "status": "fixed",
+      "evidence": [
+        "docs/reports/2026-12-01-windows-local-answers/ready-before.json",
+        "docs/reports/2026-12-01-windows-local-answers/README.md"
+      ],
+      "regressions": [
+        {
+          "kind": "python",
+          "test_id": "test_local_source_shortage_latency.LocalSourceShortageLatencyTests.test_bare_shortage_does_not_trigger_another_call_after_full_deduction_proof"
+        },
+        {
+          "kind": "python",
+          "test_id": "test_local_source_shortage_latency.LocalSourceShortageLatencyTests.test_duplicate_callee_with_the_opposite_guard_keeps_investigating"
+        },
+        {
+          "kind": "python",
+          "test_id": "test_local_source_shortage_latency.LocalSourceShortageLatencyTests.test_missing_implementation_still_needs_more_evidence"
+        },
+        {
+          "kind": "python",
+          "test_id": "test_desktop_deduction_boundary_smoke.DesktopDeductionBoundarySmokeTests.test_compiled_smoke_contract_rejects_stale_equal_balance_and_repeated_deferral"
+        }
+      ],
+      "verification_scope": "source_offline",
+      "limitations": "普通本地工作台和中性源码的离线对照。公司模型、实际资料库和办公室设备仍需同包验证。"
     }
   ],
   "updated_at": "2026-11-21"

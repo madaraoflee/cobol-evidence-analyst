@@ -1,6 +1,7 @@
 """Verify the conditional source path of a by-reference deduction across named dynamic calls."""
 
 from dataclasses import dataclass, replace
+from decimal import Decimal, localcontext
 import re
 
 from call_bindings import parse_call, parse_signature
@@ -218,15 +219,36 @@ def _example(chain, programs, language):
     if (debit.guard[1] != "=" or debit.guard[2][:1] not in {"'", '"'}
             or debit.guard[0] in {debit.operand, debit.receiver} or debit.operand == debit.receiver
             or programs[first.name][1].guard != (debit.receiver, ">", "0")
-            or refund.operand == refund.receiver or refund.guard != (refund.operand, "<", refund.receiver)):
+            or refund.operand in {refund.receiver, debit.operand}
+            or (refund.guard[0], refund.guard[2]) != (refund.operand, refund.receiver)
+            or refund.guard[1] not in {"<", "<="}):
         return ""
+    # Choose the first input only when it is a field. A source literal has a fixed value.
+    fixed = bool(re.fullmatch(r"[0-9]+(?:\.[0-9]+)?", debit.operand))
+    amount = Decimal(debit.operand) if fixed else Decimal(20)
+    with localcontext() as context:
+        context.prec = max(context.prec, len(debit.operand) + 5)
+        initial = max(Decimal(100), amount + 80)
+        remaining = initial - amount
+        final = remaining - 30
+    first_debit = localized_text(language,
+        f"按源码扣去 {amount}" if fixed else f"`{debit.operand}` 为 {amount}",
+        f"deducting the fixed {amount}" if fixed else f"`{debit.operand}` of {amount}",
+        f"按源碼扣去 {amount}" if fixed else f"`{debit.operand}` 為 {amount}")
+    if refund.guard[1] == "<":
+        equality = localized_text(language, f"两者相等，跳过这笔扣减，仍剩 {remaining}",
+            f"equality skips the deduction and leaves {remaining}", f"兩者相等，跳過這筆扣減，仍剩 {remaining}")
+    else:
+        equality = localized_text(language, "两者相等，仍扣这笔退款，最终应收为 0",
+            "equality applies the deduction and the final receivable is 0", "兩者相等，仍扣這筆退款，最終應收為 0")
     return localized_text(language,
-        f"例如，首项类型符合条件，初始应收为 100，`{debit.operand}` 为 20，剩余应收就是 80。"
-        f"若 `{refund.operand}` 为 30，最终应收为 50；若恰好为 80，两者相等，跳过这笔扣减，仍剩 80。",
-        f"For example, with a matching type, an initial receivable of 100 and `{debit.operand}` of 20 leave 80. "
-        f"If `{refund.operand}` is 30, the final receivable is 50. If it is 80, equality skips the deduction and leaves 80.",
-        f"例如，首項類型符合條件，初始應收為 100，`{debit.operand}` 為 20，剩餘應收就是 80。"
-        f"若 `{refund.operand}` 為 30，最終應收為 50；若恰好為 80，兩者相等，跳過這筆扣減，仍剩 80。")
+        f"例如，首项条件成立，初始应收为 {initial}，{first_debit}，剩余应收就是 {remaining}。"
+        f"若 `{refund.operand}` 为 30，最终应收为 {final}，若恰好为 {remaining}，{equality}。",
+        f"For example, with the first condition met and an initial receivable of {initial}, "
+        f"{first_debit} leaves {remaining}. If `{refund.operand}` is 30, the final receivable is {final}. "
+        f"If it is {remaining}, {equality}.",
+        f"例如，首項條件成立，初始應收為 {initial}，{first_debit}，剩餘應收就是 {remaining}。"
+        f"若 `{refund.operand}` 為 30，最終應收為 {final}，若恰好為 {remaining}，{equality}。")
 
 
 def _path_answer(chain, programs, balance, language, references):
@@ -263,7 +285,8 @@ def _path_answer(chain, programs, balance, language, references):
     return f"{lead}\n\n{numbered}\n\n{result} {illustration} {citations}"
 
 
-def prove_literal_call_path(question, pages, *, source_session, answer, answer_language="zh-CN"):
+def prove_literal_call_path(question, pages, *, source_session, answer, answer_language="zh-CN",
+                            correct_draft_boundary=False):
     """Return only the concrete input fields and callsites explained by this answer.
 
     The caller checks these names against the complete index and matches individual
@@ -359,7 +382,11 @@ def prove_literal_call_path(question, pages, *, source_session, answer, answer_l
         return None
     # The ordinary review also checks the ordering, inverse branches and net effect.
     assessment = DeductionEvidence([], None, True, tuple(decisions), explicit_result=True)
-    if assessment.missing_aspects(answer.replace("于零", "于0").replace("於零", "於0")):
+    draft = answer.replace("于零", "于0").replace("於零", "於0")
+    if correct_draft_boundary:
+        if not assessment.covered_for_source_replacement(draft):
+            return None
+    elif assessment.missing_aspects(draft):
         return None
     reports = {}
     report_pages = {}

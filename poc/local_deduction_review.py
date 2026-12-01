@@ -271,6 +271,28 @@ class DeductionEvidence:
             missing.append("final_receivable")
         return missing
 
+    def covered_for_source_replacement(self, answer):
+        """A wrong equality boundary can be corrected by an independently derived answer."""
+        if not self.missing_aspects(answer):
+            return True
+        program, step = self.decisions[-1]
+        left, operator, right = step.guard
+        alternate = {"<": "<=", "<=": "<", ">": ">=", ">=": ">"}.get(operator)
+        if step.kind != "subtract" or not alternate:
+            return False
+        # Bind the alternative comparison to the same two operands in order and
+        # in one clause. A missing rule or a comparison of other fields stays open.
+        def operand(name):
+            return rf"(?<![A-Z0-9_-]){re.escape(name)}(?![A-Z0-9_-])"
+
+        between = r"[^\n。.!?！？；;，,]{0,48}?"
+        if not re.search(operand(left) + between + "(?:" + _RELATIONS[alternate].pattern + ")" +
+                         between + operand(right), answer, re.I):
+            return False
+        alternative_step = replace(step, guard=(left, alternate, right))
+        alternative = replace(self, decisions=(*self.decisions[:-1], (program, alternative_step)))
+        return not alternative.missing_aspects(answer)
+
 
 def inspect_deduction(question, pages, *, source_session, answer_language):
     """Inspect only physical pages actually supplied to this local question."""

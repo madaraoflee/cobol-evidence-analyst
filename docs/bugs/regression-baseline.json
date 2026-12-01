@@ -2005,6 +2005,7 @@
     "test_desktop_cl_guard_acceptance.DesktopCLGuardAcceptanceTests.test_old_missing_source_answer_is_rejected",
     "test_desktop_cl_guard_acceptance.DesktopCLGuardAcceptanceTests.test_source_guard_never_proves_runtime_or_object_binding",
     "test_desktop_cl_guard_acceptance.DesktopCLGuardAcceptanceTests.test_unknown_or_stale_activation_scope_cannot_pass",
+    "test_desktop_deduction_boundary_smoke.DesktopDeductionBoundarySmokeTests.test_compiled_smoke_contract_rejects_stale_equal_balance_and_repeated_deferral",
     "test_desktop_live_acceptance.NativeLiveAcceptanceTests.test_answer_at_hard_deadline_is_archived_with_separate_cleanup_watchdog",
     "test_desktop_live_acceptance.NativeLiveAcceptanceTests.test_completed_requests_continue_once_per_turn_and_keep_conversation",
     "test_desktop_live_acceptance.NativeLiveAcceptanceTests.test_default_and_plan_cannot_start_exe_or_model",
@@ -3086,6 +3087,10 @@
     "test_local_api_config.LocalAPIConfigTests.test_unreadable_or_oversized_file_has_safe_error",
     "test_local_api_config.LocalAPIConfigTests.test_web_state_reports_configuration_without_exposing_values",
     "test_local_api_config.LocalAPIConfigTests.test_windows_bom_crlf_quotes_and_literal_special_characters",
+    "test_local_deduction_boundaries.LocalDeductionBoundaryTests.test_opposite_draft_boundary_is_replaced_only_for_a_complete_linked_path",
+    "test_local_deduction_boundaries.LocalDeductionBoundaryTests.test_same_named_inputs_in_different_programs_get_no_conflicting_numeric_example",
+    "test_local_deduction_boundaries.LocalDeductionBoundaryTests.test_workbench_corrects_fixed_debit_arithmetic_including_decimals",
+    "test_local_deduction_boundaries.LocalDeductionBoundaryTests.test_workbench_corrects_strict_draft_when_equality_applies",
     "test_local_deduction_review.LocalDeductionReviewTests.test_last_item_in_sequence_does_not_hide_subsequent_skip_conditions",
     "test_local_deduction_review.LocalDeductionReviewTests.test_missing_each_skip_boundary_order_or_result_is_reviewed",
     "test_local_deduction_review.LocalDeductionReviewTests.test_named_paragraph_operation_is_scoped_to_its_real_source",
@@ -3149,6 +3154,9 @@
     "test_local_source_line_retrieval.LocalSourceLineRetrievalTests.test_line_over_total_allowance_keeps_discovery_open_and_returns_read_location",
     "test_local_source_line_retrieval.LocalSourceLineRetrievalTests.test_normal_question_supplies_complete_hashed_matching_line_to_model",
     "test_local_source_line_retrieval.LocalSourceLineRetrievalTests.test_small_independent_hit_keeps_its_slot_before_spending_remaining_space",
+    "test_local_source_shortage_latency.LocalSourceShortageLatencyTests.test_bare_shortage_does_not_trigger_another_call_after_full_deduction_proof",
+    "test_local_source_shortage_latency.LocalSourceShortageLatencyTests.test_duplicate_callee_with_the_opposite_guard_keeps_investigating",
+    "test_local_source_shortage_latency.LocalSourceShortageLatencyTests.test_missing_implementation_still_needs_more_evidence",
     "test_located_copy_sources.LocatedCopySourceTests.test_ambiguous_basename_is_not_selected_but_exact_path_is",
     "test_located_copy_sources.LocatedCopySourceTests.test_caller_must_be_actual_visible_same_version_copy",
     "test_located_copy_sources.LocatedCopySourceTests.test_existing_read_allowance_and_scope_exclusion_are_preserved",
@@ -5940,5 +5948,5 @@
     "poc/tests/web_tls_phase_diagnostic.test.cjs::legacy TLS classification states an unconfirmed phase and preserves unknown request outcome in every language"
   ],
   "note": "Append-only minimum; every current test also runs. Test count is not a count of defects.",
-  "updated_at": "2026-11-21"
+  "updated_at": "2026-12-01"
 }

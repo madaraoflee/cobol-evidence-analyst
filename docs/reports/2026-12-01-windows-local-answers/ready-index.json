@@ -1,0 +1,143 @@
+{
+  "corpus": {
+    "files": 12240,
+    "bytes": 10229559,
+    "physical_lines": 426900,
+    ".cbl": 12000,
+    "longer_than_400_lines": 50,
+    ".cpy": 240,
+    "max_lines": 492,
+    "manifest_sha256": "ad42f147e272436b0b73704b0521f37e6cac7f8792dc30ea47d932419e871e90"
+  },
+  "index": {
+    "status": "COMPLETED",
+    "seconds": 32.3396,
+    "accepted_seconds": 0.0008,
+    "phases": [
+      {
+        "phase": "preparing",
+        "seconds": 0.0008
+      },
+      {
+        "phase": "discovery",
+        "seconds": 0.0559
+      },
+      {
+        "phase": "reading",
+        "seconds": 0.7562
+      },
+      {
+        "phase": "indexing",
+        "seconds": 2.4923
+      },
+      {
+        "phase": "reading",
+        "seconds": 2.5439
+      },
+      {
+        "phase": "indexing",
+        "seconds": 2.8674
+      },
+      {
+        "phase": "reading",
+        "seconds": 2.9214
+      },
+      {
+        "phase": "indexing",
+        "seconds": 4.0657
+      },
+      {
+        "phase": "reading",
+        "seconds": 4.1207
+      },
+      {
+        "phase": "indexing",
+        "seconds": 8.6494
+      },
+      {
+        "phase": "reading",
+        "seconds": 8.7044
+      },
+      {
+        "phase": "indexing",
+        "seconds": 9.5152
+      },
+      {
+        "phase": "reading",
+        "seconds": 9.5702
+      },
+      {
+        "phase": "indexing",
+        "seconds": 12.0069
+      },
+      {
+        "phase": "reading",
+        "seconds": 12.0614
+      },
+      {
+        "phase": "indexing",
+        "seconds": 12.5989
+      },
+      {
+        "phase": "reading",
+        "seconds": 12.6546
+      },
+      {
+        "phase": "indexing",
+        "seconds": 13.4105
+      },
+      {
+        "phase": "reading",
+        "seconds": 13.4659
+      },
+      {
+        "phase": "indexing",
+        "seconds": 13.7939
+      },
+      {
+        "phase": "reading",
+        "seconds": 13.8489
+      },
+      {
+        "phase": "indexing",
+        "seconds": 15.6373
+      },
+      {
+        "phase": "reading",
+        "seconds": 15.6927
+      },
+      {
+        "phase": "indexing",
+        "seconds": 19.2706
+      },
+      {
+        "phase": "reading",
+        "seconds": 19.3257
+      },
+      {
+        "phase": "indexing",
+        "seconds": 21.2197
+      },
+      {
+        "phase": "framework_semantics",
+        "seconds": 23.3439
+      },
+      {
+        "phase": "repository_search",
+        "seconds": 23.4539
+      },
+      {
+        "phase": "source_version",
+        "seconds": 32.2109
+      }
+    ],
+    "snapshot_id": "sha256:969d62e617aaf8e0ff43290767244fbffa9002901413f7ceb44f654e147e824e",
+    "indexed_scope": {
+      "indexed_files": 12240,
+      "content_hash_verified": 12240,
+      "indexed_pages": 12290,
+      "program_count": 12000,
+      "full_text_complete": true
+    }
+  }
+}
