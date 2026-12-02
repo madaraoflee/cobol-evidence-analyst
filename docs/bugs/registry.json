@@ -5432,7 +5432,8 @@
       "status": "open",
       "evidence": [
         "docs/bugs/audit-notes.md",
-        "docs/reports/2026-11-09-open-defects/README.md"
+        "docs/reports/2026-11-09-open-defects/README.md",
+        "docs/reports/2026-11-21-fee-evidence-pilot/README.md"
       ],
       "regressions": [],
       "verification_scope": "field_revalidation",
@@ -9476,6 +9477,934 @@
         }
       ],
       "limitations": "验证一次中断与继续调查保存业务待办，不代替公司历史会话复核。"
+    },
+    {
+      "id": "BUG-20261121-901",
+      "title": "提交业务问题后久等并停下时没有首份业务答案",
+      "symptom": "用户报告提交扣费题后等待很久，一直没有收到答案，并选中“进度停了、报错或提示继续调查，但没有答案”。具体属于其中哪一种状态尚待确认。",
+      "root_cause": "现场原因未定位。尚缺同一次任务的入口、版本、起止时间、最后阶段和结束原因，无法从用户可见现象确定源码读取、模型响应、续查或界面交付中的故障点。",
+      "status": "open",
+      "evidence": [
+        "docs/reports/2026-11-21-fee-evidence-pilot/README.md"
+      ],
+      "regressions": [],
+      "verification_scope": "field_revalidation",
+      "limitations": "离线实验仅验证已读原文后的界面状态及不同结束路径。需核对现场同次任务从提交、首次可见业务正文到结束的记录。没有原任务标识或对应复现时，不能认定属于已知超时、协议故障或某一产品版本。"
+    },
+    {
+      "id": "BUG-20261121-007",
+      "title": "在线普通问答已核对业务条件后等待或暂停仍无阶段正文",
+      "symptom": "已读取可解释的原文时，等待最终响应或在一轮额度后继续调查，对话只有用户问题。",
+      "root_cause": "原线上状态仅保留源码动作和断点，直到最终响应才投递正文。现根据已核对原文生成阶段说明并随断点保存和展示。",
+      "status": "fixed",
+      "evidence": [
+        "docs/reports/2026-11-21-online-progressive-answer/README.md",
+        "docs/reports/2026-11-21-online-progressive-answer/before.json",
+        "docs/reports/2026-11-21-online-progressive-answer/after.json"
+      ],
+      "regressions": [
+        {
+          "kind": "python",
+          "test_id": "test_online_workspace.OnlineWorkspaceTests.test_checked_findings_survive_pause_and_restart_and_are_replaced_on_completion"
+        },
+        {
+          "kind": "python",
+          "test_id": "test_online_progressive_delivery.OnlineProgressiveDeliveryTests.test_first_visible_finding_then_complete_deduction_answer"
+        },
+        {
+          "kind": "python",
+          "test_id": "test_online_progressive_delivery.OnlineProgressiveDeliveryTests.test_explicit_resume_preserves_early_finding_and_delivers_once"
+        },
+        {
+          "kind": "python",
+          "test_id": "test_online_progressive_delivery.OnlineProgressiveDeliveryTests.test_changed_names_threshold_and_inclusive_comparison_change_final_rule"
+        },
+        {
+          "kind": "python",
+          "test_id": "test_online_deduction_review.OnlineDeductionReviewTests.test_mid_procedure_progress_shows_only_the_exact_cited_source_line"
+        },
+        {
+          "kind": "browser",
+          "path": "poc/tests/web_online.test.cjs"
+        }
+      ],
+      "verification_scope": "source_offline",
+      "limitations": "同题经真实在线入口、固定中性原文和受控响应重放。公司现场时长、真实模型解释、真实部署及目标设备仍待验证。"
+    },
+    {
+      "id": "BUG-20261121-008",
+      "title": "扣费顺序回答带引用却遗漏跳过条件和最终应收",
+      "symptom": "同一问题已供应两份程序原文，固定浅答遗漏类型门槛、等额边界和最终结果，仍标为已回答。",
+      "root_cause": "原完整标志依赖模型自报和宽泛的来源检查。现可从有界调用和算术语句归纳可证路径，同时要求复杂顺序回答的逐步和最终结果能对应正文及原文。",
+      "status": "fixed",
+      "evidence": [
+        "docs/reports/2026-11-21-online-progressive-answer/README.md",
+        "docs/reports/2026-11-21-online-progressive-answer/before.json",
+        "docs/reports/2026-11-21-online-progressive-answer/after.json"
+      ],
+      "regressions": [
+        {
+          "kind": "python",
+          "test_id": "test_online_grounded_findings.GroundedFindingsTests.test_same_order_when_retrieval_finds_worker_first_and_pages_overlap"
+        },
+        {
+          "kind": "python",
+          "test_id": "test_online_grounded_findings.GroundedFindingsTests.test_preview_can_report_one_branch_but_not_final_result_or_cross_file_order"
+        },
+        {
+          "kind": "python",
+          "test_id": "test_online_grounded_findings.GroundedFindingsTests.test_unrelated_question_or_extra_requirements_cannot_be_replaced_by_the_flow"
+        },
+        {
+          "kind": "python",
+          "test_id": "test_online_grounded_findings.GroundedFindingsTests.test_unresolved_or_uncertain_binding_preserves_the_need_for_investigation"
+        },
+        {
+          "kind": "python",
+          "test_id": "test_online_grounded_findings.GroundedFindingsTests.test_no_findings_from_clipped_control_compiler_directives_or_display_only"
+        },
+        {
+          "kind": "python",
+          "test_id": "test_online_grounded_findings.GroundedFindingsTests.test_regular_call_and_move_preview_needs_verifiable_matching_evidence"
+        },
+        {
+          "kind": "python",
+          "test_id": "test_online_deduction_review.OnlineDeductionReviewTests.test_cited_checklist_must_describe_the_answer_delivered_to_the_reader"
+        },
+        {
+          "kind": "python",
+          "test_id": "test_online_deduction_review.OnlineDeductionReviewTests.test_unresolved_branches_continue_in_same_turn_with_verified_interim_visible"
+        },
+        {
+          "kind": "python",
+          "test_id": "test_online_deduction_review.OnlineDeductionReviewTests.test_repeated_incomplete_final_has_visible_evidence_but_is_not_marked_complete"
+        },
+        {
+          "kind": "python",
+          "test_id": "test_online_deduction_review.OnlineDeductionReviewTests.test_source_derived_complete_result_corrects_a_contradictory_self_review"
+        },
+        {
+          "kind": "python",
+          "test_id": "test_online_deduction_review.OnlineDeductionReviewTests.test_mid_procedure_progress_shows_only_the_exact_cited_source_line"
+        },
+        {
+          "kind": "python",
+          "test_id": "test_online_progressive_delivery.OnlineProgressiveDeliveryTests.test_first_visible_finding_then_complete_deduction_answer"
+        },
+        {
+          "kind": "python",
+          "test_id": "test_online_progressive_delivery.OnlineProgressiveDeliveryTests.test_explicit_resume_preserves_early_finding_and_delivers_once"
+        },
+        {
+          "kind": "python",
+          "test_id": "test_online_progressive_delivery.OnlineProgressiveDeliveryTests.test_changed_names_threshold_and_inclusive_comparison_change_final_rule"
+        }
+      ],
+      "verification_scope": "source_offline",
+      "limitations": "同题经真实在线入口、固定中性原文和受控响应重放。公司现场时长、真实模型解释、真实部署及目标设备仍待验证。"
+    },
+    {
+      "id": "BUG-20261121-009",
+      "title": "扣费主题的片段匹配到不同业务并过早交付最终答案",
+      "symptom": "把同题中的 refund 换成 fund，或把 reserve 换成 serv，仍生成原来两步扣减的完整答案。",
+      "root_cause": "匹配把任意字串命中当成已绑定业务主题。现在只接受整个标识符、词段或可无歧义拆分的完整复合词。",
+      "status": "fixed",
+      "evidence": [
+        "docs/reports/2026-11-21-online-progressive-answer/README.md",
+        "poc/tests/test_online_grounded_findings.py"
+      ],
+      "regressions": [
+        {
+          "kind": "python",
+          "test_id": "test_online_grounded_findings.GroundedFindingsTests.test_topic_substrings_cannot_promote_an_unrelated_deduction_to_a_complete_answer"
+        }
+      ],
+      "verification_scope": "source_offline",
+      "limitations": "验证给定业务词和改名反例。尚未验证企业术语的召回情况。"
+    },
+    {
+      "id": "BUG-20261121-010",
+      "title": "不确定的外部入口和编译条件可被误作已确定的子程序",
+      "symptom": "将子程序改用其他外部名称，或用条件编译包裹实现，仍生成原来的完整扣减路径。",
+      "root_cause": "原判定用内部程序名绑定调用并漏掉以美元符号开头的编译指令。现在只有普通程序名和无此类指令的程序可用于这条静态推导。",
+      "status": "fixed",
+      "evidence": [
+        "docs/reports/2026-11-21-online-progressive-answer/README.md",
+        "poc/tests/test_online_grounded_findings.py"
+      ],
+      "regressions": [
+        {
+          "kind": "python",
+          "test_id": "test_online_grounded_findings.GroundedFindingsTests.test_external_name_or_conditional_compilation_prevents_static_call_closure"
+        }
+      ],
+      "verification_scope": "source_offline",
+      "limitations": "验证别名和条件编译反例。真实运行配置和程序的部署绑定仍待企业环境确认。"
+    },
+    {
+      "id": "BUG-20261121-011",
+      "title": "自定义呈现要求下的完整扣费回答可漏掉已证实的第二步",
+      "symptom": "在同题附加简短段落要求后，模型只描述第一笔扣减，引用两份源码并说最终处理完毕，仍被判为已回答。",
+      "root_cause": "原复核只检查模型自行列出的步骤，合并两页引用即可漏掉被调程序。现将独立可证的两程序扣减路径与所列步骤及最终结果的源码位置核对。",
+      "status": "fixed",
+      "evidence": [
+        "docs/reports/2026-11-21-online-progressive-answer/README.md",
+        "poc/tests/test_online_deduction_review.py"
+      ],
+      "regressions": [
+        {
+          "kind": "python",
+          "test_id": "test_online_deduction_review.OnlineDeductionReviewTests.test_formatted_answer_cannot_omit_second_deduction_by_citing_both_programs"
+        },
+        {
+          "kind": "python",
+          "test_id": "test_online_deduction_review.OnlineDeductionReviewTests.test_step_anchors_accept_overlapping_windows_but_reject_a_lookalike_file"
+        }
+      ],
+      "verification_scope": "source_offline",
+      "limitations": "验证同题在自定义表达要求下的已证步骤覆盖。任意复杂业务语义及企业真实模型表现仍须现场复核。"
+    },
+    {
+      "id": "BUG-20261121-012",
+      "title": "本地工作台已读到可证业务条件，等待作答时只显示进度",
+      "symptom": "同题两份完整源码已被送入首轮请求，暂扣模型响应时只有一条用户消息和笼统进度。",
+      "root_cause": "此前只发布候选摘要及模型流式草稿。现从本次捕获且内容匹配的源码提取相关结论和位置，随任务发布。",
+      "status": "fixed",
+      "evidence": [
+        "docs/reports/2026-11-21-local-progressive-answer/before.json",
+        "docs/reports/2026-11-21-local-progressive-answer/after.json",
+        "docs/reports/2026-11-21-local-progressive-answer/README.md"
+      ],
+      "regressions": [
+        {
+          "kind": "python",
+          "test_id": "test_local_progressive_delivery.LocalProgressiveDeliveryTests.test_shallow_reply_is_revised_after_a_cited_interim_finding"
+        },
+        {
+          "kind": "python",
+          "test_id": "test_workbench_progress_snapshots.WorkbenchProgressSnapshotTests.test_checked_findings_keep_verified_locations_during_the_job_only"
+        },
+        {
+          "kind": "python",
+          "test_id": "test_local_deduction_review.LocalDeductionReviewTests.test_named_paragraph_operation_is_scoped_to_its_real_source"
+        },
+        {
+          "kind": "python",
+          "test_id": "test_local_deduction_review.LocalDeductionReviewTests.test_redacted_prefixes_extra_sources_and_stale_citations_never_close_the_path"
+        },
+        {
+          "kind": "browser",
+          "path": "poc/tests/web_investigation_progress.test.cjs"
+        }
+      ],
+      "verification_scope": "source_offline",
+      "limitations": "本地工作台受控模型与中性源码复测。公司环境的等待时长、真实模型表现及目标设备仍待验证。"
+    },
+    {
+      "id": "BUG-20261121-013",
+      "title": "本地扣减回答漏讲跳过条件和最终应收后立即结束",
+      "symptom": "浅答只提先准备金再看退款，原文包含两次扣减和中间调用，工作台仍在第一次模型响应后停下。",
+      "root_cause": "原复核无法把题目和实际正文对应到扣减先后、独立条件及最终结果。现评估原文及草稿，遗漏交回本轮继续查证。",
+      "status": "fixed",
+      "evidence": [
+        "docs/reports/2026-11-21-local-progressive-answer/before.json",
+        "docs/reports/2026-11-21-local-progressive-answer/after.json",
+        "docs/reports/2026-11-21-local-progressive-answer/README.md"
+      ],
+      "regressions": [
+        {
+          "kind": "python",
+          "test_id": "test_local_progressive_delivery.LocalProgressiveDeliveryTests.test_shallow_reply_is_revised_after_a_cited_interim_finding"
+        },
+        {
+          "kind": "python",
+          "test_id": "test_local_progressive_delivery.LocalProgressiveDeliveryTests.test_changed_equality_rejects_the_old_rule_and_retains_the_new_result"
+        },
+        {
+          "kind": "python",
+          "test_id": "test_local_deduction_review.LocalDeductionReviewTests.test_missing_each_skip_boundary_order_or_result_is_reviewed"
+        }
+      ],
+      "verification_scope": "source_offline",
+      "limitations": "本地工作台受控模型与中性源码复测。公司环境的等待时长、真实模型表现及目标设备仍待验证。"
+    },
+    {
+      "id": "BUG-20261121-014",
+      "title": "本地明确的扣减路径已经解释完整仍被标为部分回答",
+      "symptom": "同一题首轮完全讲明顺序、跳过条件、等额与最终金额，仍出现部分状态。",
+      "root_cause": "通用输入来源未定位被当成本题必答缺口。现仅在题意命中且原文证明完整调用和金额变化时，交付有可验证出处的最终结果并忽略这项无关来源提示。",
+      "status": "fixed",
+      "evidence": [
+        "docs/reports/2026-11-21-local-progressive-answer/before.json",
+        "docs/reports/2026-11-21-local-progressive-answer/after.json",
+        "docs/reports/2026-11-21-local-progressive-answer/README.md"
+      ],
+      "regressions": [
+        {
+          "kind": "python",
+          "test_id": "test_local_progressive_delivery.LocalProgressiveDeliveryTests.test_already_complete_reply_is_delivered_once_as_completed"
+        },
+        {
+          "kind": "python",
+          "test_id": "test_local_progressive_delivery.LocalProgressiveDeliveryTests.test_missing_callee_cannot_be_marked_complete"
+        },
+        {
+          "kind": "python",
+          "test_id": "test_local_deduction_review.LocalDeductionReviewTests.test_redacted_prefixes_extra_sources_and_stale_citations_never_close_the_path"
+        },
+        {
+          "kind": "browser",
+          "path": "poc/tests/web_investigation_progress.test.cjs"
+        },
+        {
+          "kind": "python",
+          "test_id": "test_local_progressive_delivery.LocalProgressiveDeliveryTests.test_single_request_budget_allows_a_complete_source_proven_reply"
+        },
+        {
+          "kind": "python",
+          "test_id": "test_conversation_store.ConversationStoreTests.test_partial_verified_deductions_remain_in_history_only_when_available"
+        }
+      ],
+      "verification_scope": "source_offline",
+      "limitations": "本地工作台受控模型与中性源码复测。公司环境的等待时长、真实模型表现及目标设备仍待验证。"
+    },
+    {
+      "id": "BUG-20261121-015",
+      "title": "本地部分答复可能丢失已查实的条件，或交付未经查实的退款金额",
+      "symptom": "缺失退款程序且受控模型只讲调用时，部分答案遗漏主程序的类型条件。换成模型编造完整退款结果的答复，甚至会将缺乏依据的金额写入部分答案。",
+      "root_cause": "原交付逻辑用整体状态提示证据不足，但没有把最终可说的规则限制到实际已读程序，也没有指出缺少的具体目标。",
+      "status": "fixed",
+      "evidence": [
+        "docs/reports/2026-11-21-local-progressive-answer/before.json",
+        "docs/reports/2026-11-21-local-progressive-answer/after.json",
+        "docs/reports/2026-11-21-local-progressive-answer/README.md"
+      ],
+      "regressions": [
+        {
+          "kind": "python",
+          "test_id": "test_local_progressive_delivery.LocalProgressiveDeliveryTests.test_missing_callee_cannot_be_marked_complete"
+        },
+        {
+          "kind": "python",
+          "test_id": "test_local_progressive_delivery.LocalProgressiveDeliveryTests.test_single_request_budget_keeps_checked_findings_beside_a_partial_reply"
+        },
+        {
+          "kind": "python",
+          "test_id": "test_local_progressive_delivery.LocalProgressiveDeliveryTests.test_missing_callee_cannot_publish_an_invented_refund_rule_or_amount"
+        }
+      ],
+      "verification_scope": "source_offline",
+      "limitations": "验证中性静态调用路径及受控回答，企业源程序、真实模型和运行绑定仍未现场验证。"
+    },
+    {
+      "id": "BUG-20261121-016",
+      "title": "列出最后一个扣费项目后已写出的跳过条件被漏读",
+      "symptom": "四项扣减按顺序说明，随后逐笔给出同一余额的更新、跳过和金额来源时，初版额外要求第三次请求。",
+      "root_cause": "将“最后一项”当作最终应收段落，截断了后续说明。复核现按实际结果语句与逐步余额更新识别。用户明确问最终数额时仍要求作答。",
+      "status": "fixed",
+      "evidence": [
+        "docs/reports/2026-11-21-local-progressive-answer/README.md"
+      ],
+      "regressions": [
+        {
+          "kind": "python",
+          "test_id": "test_local_deduction_review.LocalDeductionReviewTests.test_last_item_in_sequence_does_not_hide_subsequent_skip_conditions"
+        },
+        {
+          "kind": "python",
+          "test_id": "test_collection_flow_delivery.CollectionFlowDeliveryTests.test_slow_deferral_is_reviewed_with_all_steps_from_large_source"
+        }
+      ],
+      "verification_scope": "source_offline",
+      "limitations": "初版 026eb26 的本地源码回归重现；不代表企业真实模型或目标机验证。"
+    },
+    {
+      "id": "BUG-20261121-017",
+      "title": "问答修订的新参数破坏已有的请求预算适配入口",
+      "symptom": "已有请求预算适配器在修订时收到不支持的参数，实际源码在传输限额下被省略的场景报错。",
+      "root_cause": "新增扣费复核通过额外关键字参数接入已有请求裁剪入口。修复保持该入口约定并在实际供证上处理待核事项。",
+      "status": "fixed",
+      "evidence": [
+        "docs/reports/2026-11-21-local-progressive-answer/README.md"
+      ],
+      "regressions": [
+        {
+          "kind": "python",
+          "test_id": "test_retrieval_evidence_regressions.RetrievalEvidenceRegressionTests.test_transport_budget_omitting_known_source_does_not_restart_discovery"
+        },
+        {
+          "kind": "python",
+          "test_id": "test_local_progressive_delivery.LocalProgressiveDeliveryTests.test_shallow_reply_is_revised_after_a_cited_interim_finding"
+        }
+      ],
+      "verification_scope": "source_offline",
+      "limitations": "初版 026eb26 的本地源码回归重现；不代表企业真实模型或目标机验证。"
+    },
+    {
+      "id": "BUG-20261121-018",
+      "title": "可从调用方找到下一程序，本地问答却以源码不足结束",
+      "symptom": "原题首轮有准备金及间接调用原文。模型回复源码不足后，工作台没有按原文线索查全库，重复三轮仍未读到后两级程序。",
+      "root_cause": "候选排序和已有的字面回退不能让问答逐轮遍历指定词的命中。补查按本次导入范围逐行搜索，沿原文发现的新名称核查下一程序。",
+      "status": "fixed",
+      "evidence": [
+        "docs/reports/2026-11-21-local-source-grep/before.json",
+        "docs/reports/2026-11-21-local-source-grep/after.json",
+        "docs/reports/2026-11-21-local-source-grep/README.md"
+      ],
+      "regressions": [
+        {
+          "kind": "python",
+          "test_id": "test_local_grep_delivery.LocalGrepDeliveryTests.test_insufficient_reply_triggers_repository_grep_then_source_led_search"
+        },
+        {
+          "kind": "python",
+          "test_id": "test_local_grep_delivery.LocalGrepDeliveryTests.test_missing_second_target_retains_caller_rules_and_a_specific_evidence_gap"
+        },
+        {
+          "kind": "python",
+          "test_id": "test_local_source_grep.LocalSourceGrepTests.test_literal_pagination_covers_noisy_pages_then_late_file_without_copying"
+        },
+        {
+          "kind": "python",
+          "test_id": "test_local_source_grep.LocalSourceGrepTests.test_empty_window_resumes_past_128_pages_and_can_be_cancelled"
+        },
+        {
+          "kind": "python",
+          "test_id": "test_local_source_grep.LocalSourceGrepTests.test_oversized_physical_line_uses_import_encoding_and_verified_bytes"
+        },
+        {
+          "kind": "python",
+          "test_id": "test_local_source_grep.LocalSourceGrepTests.test_cursor_binds_scope_literal_and_generation_and_rejects_invalid_paths"
+        },
+        {
+          "kind": "python",
+          "test_id": "test_local_grep_protocol.LocalGrepProtocolTests.test_empty_batches_reach_last_file_in_one_tool_then_supply_its_original"
+        },
+        {
+          "kind": "python",
+          "test_id": "test_local_grep_protocol.LocalGrepProtocolTests.test_short_source_deferral_preserves_supported_answer_and_qualified_boundaries"
+        }
+      ],
+      "verification_scope": "source_offline",
+      "limitations": "使用中性源码和受控模型经过普通本地问答入口。公司现场、真实模型与大仓库用时仍待核实。"
+    },
+    {
+      "id": "BUG-20261121-019",
+      "title": "本地模型提出的 grep 请求被当成普通回答",
+      "symptom": "模型要求搜索第一个间接目标的定义，工作台把工具 JSON 交付为正文，没有执行该搜索。",
+      "root_cause": "问答动作和草稿识别缺少 grep。现执行搜索、复读命中源码，再显示实际搜索位置；模型动作与结论分别交付。",
+      "status": "fixed",
+      "evidence": [
+        "docs/reports/2026-11-21-local-source-grep/before.json",
+        "docs/reports/2026-11-21-local-source-grep/after.json",
+        "docs/reports/2026-11-21-local-source-grep/README.md"
+      ],
+      "regressions": [
+        {
+          "kind": "python",
+          "test_id": "test_local_grep_delivery.LocalGrepDeliveryTests.test_model_can_follow_two_literal_searches_and_reopen_the_original_citations"
+        },
+        {
+          "kind": "python",
+          "test_id": "test_workbench_progress_snapshots.WorkbenchProgressSnapshotTests.test_source_search_progress_preserves_only_recent_real_steps_across_phases"
+        },
+        {
+          "kind": "browser",
+          "path": "poc/tests/web_investigation_progress.test.cjs"
+        },
+        {
+          "kind": "python",
+          "test_id": "test_local_grep_protocol.LocalGrepProtocolTests.test_literal_actions_share_search_slots_and_reject_command_objects"
+        }
+      ],
+      "verification_scope": "source_offline",
+      "limitations": "使用中性源码和受控模型经过普通本地问答入口。公司现场、真实模型与大仓库用时仍待核实。"
+    },
+    {
+      "id": "BUG-20261121-020",
+      "title": "已核查两级间接调用与扣减结果的本地回答仍标部分",
+      "symptom": "两个间接目标均已找到且相关引用均可重开，回答仍因先前调查的未决事项标为部分。",
+      "root_cause": "完结判定未区分已经核实的条件路径与运行期绑定及上游来源。以完整原文、逐个调用的赋值和传参位置、唯一程序定义逐项匹配本题义务。",
+      "status": "fixed",
+      "evidence": [
+        "docs/reports/2026-11-21-local-source-grep/README.md",
+        "docs/reports/2026-11-21-local-source-grep/after.json"
+      ],
+      "regressions": [
+        {
+          "kind": "python",
+          "test_id": "test_local_grep_delivery.LocalGrepDeliveryTests.test_model_can_follow_two_literal_searches_and_reopen_the_original_citations"
+        },
+        {
+          "kind": "python",
+          "test_id": "test_local_grep_protocol.LocalGrepProtocolTests.test_foreign_fields_missing_bindings_and_capped_batches_remain_open"
+        },
+        {
+          "kind": "python",
+          "test_id": "test_local_literal_call_path.LocalLiteralCallPathTests.test_complete_source_and_qualified_three_file_answer_close_the_path"
+        },
+        {
+          "kind": "python",
+          "test_id": "test_local_literal_call_path.LocalLiteralCallPathTests.test_reassigned_target_wrong_parameter_or_nested_guard_leave_path_open"
+        },
+        {
+          "kind": "python",
+          "test_id": "test_local_literal_call_path.LocalLiteralCallPathTests.test_duplicate_target_in_other_grep_hit_never_selects_one_implementation"
+        },
+        {
+          "kind": "python",
+          "test_id": "test_local_literal_call_path.LocalLiteralCallPathTests.test_missing_or_truncated_conditions_and_operations_leave_path_open"
+        },
+        {
+          "kind": "python",
+          "test_id": "test_local_literal_call_path.LocalLiteralCallPathTests.test_passing_by_value_or_content_cannot_establish_caller_receivable"
+        },
+        {
+          "kind": "python",
+          "test_id": "test_local_literal_call_path.LocalLiteralCallPathTests.test_answer_needs_all_decisions_skip_cases_final_amount_and_each_original_reference"
+        },
+        {
+          "kind": "python",
+          "test_id": "test_local_literal_call_path.LocalLiteralCallPathTests.test_unrelated_question_and_upstream_amount_followup_stay_open"
+        }
+      ],
+      "verification_scope": "source_offline",
+      "limitations": "在本轮源码改动过程中复现并修复；固定旧版未通过此路径。现场情况仍待核实。"
+    },
+    {
+      "id": "BUG-20261121-021",
+      "title": "模型写错减数字段和应收算术时仍可能交付为完整答案",
+      "symptom": "同一扣费题中把源码字段替换成虚构字段，并把 100 减 20 再减 30 答成 1000，在初版逐项检索中仍能标记完成。",
+      "root_cause": "覆盖了比较条件等文字要点不足以验证字段、传参和算术。对已完整核对的适用路径，由实际算式、分支及调用原文生成最终答文并关联每段原件。",
+      "status": "fixed",
+      "evidence": [
+        "docs/reports/2026-11-21-local-source-grep/README.md",
+        "docs/reports/2026-11-21-local-source-grep/after.json"
+      ],
+      "regressions": [
+        {
+          "kind": "python",
+          "test_id": "test_local_literal_call_path.LocalLiteralCallPathTests.test_delivered_answer_is_derived_from_source_despite_wrong_model_fields_targets_and_arithmetic"
+        },
+        {
+          "kind": "python",
+          "test_id": "test_local_grep_delivery.LocalGrepDeliveryTests.test_false_fields_and_arithmetic_are_corrected_from_the_three_read_programs"
+        }
+      ],
+      "verification_scope": "source_offline",
+      "limitations": "在本轮源码改动过程中复现并修复；固定旧版未通过此路径。现场情况仍待核实。"
+    },
+    {
+      "id": "BUG-20261121-022",
+      "title": "个别原件在补查中消失导致当前搜索批次中断",
+      "symptom": "处理缺页原件时，若文件在检查路径和读取大小之间消失，同批的其他有效命中无法返回。",
+      "root_cause": "原件补读增加的文件状态读取可能抛出系统异常。改为记录该文件覆盖缺口，继续检查其他文件，并将缺口传到后续分页。",
+      "status": "fixed",
+      "evidence": [
+        "docs/reports/2026-11-21-local-source-grep/README.md",
+        "docs/reports/2026-11-21-local-source-grep/after.json"
+      ],
+      "regressions": [
+        {
+          "kind": "python",
+          "test_id": "test_local_source_grep.LocalSourceGrepTests.test_missing_page_keeps_later_hits_and_coverage_gap_across_continuations"
+        }
+      ],
+      "verification_scope": "source_offline",
+      "limitations": "在本轮源码改动过程中复现并修复；固定旧版未通过此路径。现场情况仍待核实。"
+    },
+    {
+      "id": "BUG-20261121-023",
+      "title": "完整原文已供应时再次搜索挤占了答案复核",
+      "symptom": "首次全量回归中，已完整提供原件的问答在模型声称源码不足后仍重复搜索，有时用尽请求而丢失已有答复或复核状态。",
+      "root_cause": "不足答复的自动搜索未区分全库原文已供应与仍有未查文件，也抢在已有草稿复核之前。修复优先用已到手的完整原文复核答案，仍有未供源码时才自动扩大检索。",
+      "status": "fixed",
+      "evidence": [
+        "docs/reports/2026-11-21-local-source-grep/README.md"
+      ],
+      "regressions": [
+        {
+          "kind": "python",
+          "test_id": "test_answer_completion.AnswerCompletionTests.test_repeated_blanket_limitation_is_not_a_successful_answer"
+        },
+        {
+          "kind": "python",
+          "test_id": "test_answer_completion.AnswerCompletionTests.test_general_question_reviews_a_blanket_limitation_without_formula_requirements"
+        },
+        {
+          "kind": "python",
+          "test_id": "test_answer_completion.AnswerCompletionTests.test_review_that_loses_the_business_explanation_preserves_the_draft"
+        },
+        {
+          "kind": "python",
+          "test_id": "test_answer_completion.AnswerCompletionTests.test_false_source_selection_denial_recovers_once_with_supplied_source"
+        },
+        {
+          "kind": "python",
+          "test_id": "test_answer_completion.AnswerCompletionTests.test_search_absence_messages_review_the_source_already_supplied"
+        },
+        {
+          "kind": "python",
+          "test_id": "test_local_grep_delivery.LocalGrepDeliveryTests.test_insufficient_reply_triggers_repository_grep_then_source_led_search"
+        }
+      ],
+      "verification_scope": "source_offline",
+      "limitations": "首次整套源码回归在 d7c791e 暴露此问题；公司真实模型、设备和耗时仍待核对。"
+    },
+    {
+      "id": "BUG-20261121-024",
+      "title": "同一字面词的未读命中无法跨轮接续",
+      "symptom": "有十个文件包含同一调用目标名称，前九个只显示文字。当模型再次搜索相同名称时，后面的实际程序仍未供应。",
+      "root_cause": "整库扫描的继续位置和是否读过匹配原文是两回事。此前只保存扫描游标，现单独保存未读行，按实际读额度续读并允许任务恢复。",
+      "status": "fixed",
+      "evidence": [
+        "docs/reports/2026-11-21-local-source-grep-followup/before.json",
+        "docs/reports/2026-11-21-local-source-grep-followup/after.json",
+        "docs/reports/2026-11-21-local-source-grep-followup/README.md",
+        "docs/reports/2026-11-21-local-source-grep-followup/before-navigation.txt"
+      ],
+      "regressions": [
+        {
+          "kind": "python",
+          "test_id": "test_local_grep_followup_delivery.LocalGrepFollowupDeliveryTests.test_workbench_opens_later_matches_of_same_literal_until_actual_program_is_read"
+        },
+        {
+          "kind": "python",
+          "test_id": "test_local_grep_navigation.LocalGrepNavigationTests.test_repeated_literal_opens_undelivered_matches_before_scanning_the_next_page"
+        },
+        {
+          "kind": "python",
+          "test_id": "test_local_grep_navigation.LocalGrepNavigationTests.test_cancelled_question_resumes_unread_hit_locations_without_rescanning_the_library"
+        },
+        {
+          "kind": "python",
+          "test_id": "test_local_grep_navigation.LocalGrepNavigationTests.test_model_request_limit_preserves_unread_locations_without_overstating_source"
+        }
+      ],
+      "verification_scope": "source_offline",
+      "limitations": "验证覆盖普通本地问答、中性程序和受控回复。现场真实模型、企业源码和 Windows 安装版仍待验证。"
+    },
+    {
+      "id": "BUG-20261121-025",
+      "title": "同一文件后方的独立命中被首个读窗遮住",
+      "symptom": "一个词在同一文件的相邻两行和远处一行出现，远处扣款规则可在正常预算内读取，却只送出第一个位置。",
+      "root_cause": "原先每个文件只开一次。现依据实际供应的版本与行区间去重，同窗的相邻命中共用一次读取，远处命中保留独立机会。",
+      "status": "fixed",
+      "evidence": [
+        "docs/reports/2026-11-21-local-source-grep-followup/README.md",
+        "docs/reports/2026-11-21-local-source-grep-followup/before-navigation.txt"
+      ],
+      "regressions": [
+        {
+          "kind": "python",
+          "test_id": "test_local_grep_navigation.LocalGrepNavigationTests.test_distant_hits_in_one_file_are_opened_while_neighbors_share_one_read"
+        }
+      ],
+      "verification_scope": "source_offline",
+      "limitations": "验证覆盖普通本地问答、中性程序和受控回复。现场真实模型、企业源码和 Windows 安装版仍待验证。"
+    },
+    {
+      "id": "BUG-20261121-026",
+      "title": "找到扣款语句却漏掉远在固定读窗之外的控制条件",
+      "symptom": "同一扣费题中 IF 在第 40 行，SUBTRACT 在第 81 行；原来只供应 69–83 行，最后仍为部分回答。",
+      "root_cause": "固定行距忽略了 COBOL 的语句和分支结构。对同版本的已验证原文解析实际控制关系，按预算读取守卫及命中处，或给出可补读的行号。",
+      "status": "fixed",
+      "evidence": [
+        "docs/reports/2026-11-21-local-source-grep-followup/before.json",
+        "docs/reports/2026-11-21-local-source-grep-followup/after.json",
+        "docs/reports/2026-11-21-local-source-grep-followup/README.md"
+      ],
+      "regressions": [
+        {
+          "kind": "python",
+          "test_id": "test_local_grep_followup_delivery.LocalGrepFollowupDeliveryTests.test_workbench_supplies_remote_refund_guard_after_searching_the_debit"
+        },
+        {
+          "kind": "python",
+          "test_id": "test_local_grep_guard_context.LocalGrepGuardContextTests.test_short_program_supplies_the_distant_condition_and_matching_debit_in_one_read"
+        },
+        {
+          "kind": "python",
+          "test_id": "test_local_grep_guard_context.LocalGrepGuardContextTests.test_small_budget_keeps_hit_and_returns_unread_nested_and_else_header_locations"
+        },
+        {
+          "kind": "python",
+          "test_id": "test_local_grep_guard_context.LocalGrepGuardContextTests.test_unrelated_closed_condition_and_quoted_or_commented_if_never_widen_the_read"
+        },
+        {
+          "kind": "python",
+          "test_id": "test_local_grep_guard_context.LocalGrepGuardContextTests.test_changed_or_damaged_index_page_produces_no_guard_locator"
+        },
+        {
+          "kind": "python",
+          "test_id": "test_local_grep_guard_context.LocalGrepGuardContextTests.test_large_file_returns_only_matched_sentence_context_across_index_pages"
+        }
+      ],
+      "verification_scope": "source_offline",
+      "limitations": "验证覆盖普通本地问答、中性程序和受控回复。现场真实模型、企业源码和 Windows 安装版仍待验证。"
+    },
+    {
+      "id": "BUG-20261121-027",
+      "title": "已完整供应的多页程序无法核实扣费路径",
+      "symptom": "同一版本中，前三个文件的内容都已供应。仅将末级程序的条件和扣款分在两页，原先有效的路径证明便失败。",
+      "root_cause": "先前要求同一页独自覆盖整个程序。现按文件版本核对各窗口的原文及完整物理行覆盖，允许相邻或重叠窗口，并保留用户能重新打开的原始页引用。",
+      "status": "fixed",
+      "evidence": [
+        "docs/reports/2026-11-21-local-source-grep-followup/before-split-citations.txt",
+        "docs/reports/2026-11-21-local-source-grep-followup/README.md"
+      ],
+      "regressions": [
+        {
+          "kind": "python",
+          "test_id": "test_local_literal_call_path.LocalLiteralCallPathTests.test_separate_supplied_guard_and_debit_windows_use_the_actual_page_citations"
+        },
+        {
+          "kind": "python",
+          "test_id": "test_local_literal_call_path.LocalLiteralCallPathTests.test_unsupplied_stale_or_transformed_guard_does_not_close_the_split_path"
+        }
+      ],
+      "verification_scope": "source_offline",
+      "limitations": "验证覆盖普通本地问答、中性程序和受控回复。现场真实模型、企业源码和 Windows 安装版仍待验证。"
+    },
+    {
+      "id": "BUG-20261121-028",
+      "title": "已供应的高频文字占尽后续检索轮数",
+      "symptom": "一个来源包含大量重复文字。连续的匹配批次全落在已提供的源码中，下一份含真实计算的文件迟迟没送进回答。",
+      "root_cause": "原先每个非空批次均触发模型请求。对当前请求已经供应完整的同版本文件，可在本地跳过其重复匹配的批次，继续寻找新原文。",
+      "status": "fixed",
+      "evidence": [
+        "docs/reports/2026-11-21-local-source-grep-followup/README.md",
+        "docs/reports/2026-11-21-local-source-grep-followup/before-navigation.txt"
+      ],
+      "regressions": [
+        {
+          "kind": "python",
+          "test_id": "test_local_grep_navigation.LocalGrepNavigationTests.test_repeated_search_passes_already_supplied_noise_without_exhausting_model_rounds"
+        },
+        {
+          "kind": "python",
+          "test_id": "test_local_grep_navigation.LocalGrepNavigationTests.test_prior_partial_file_does_not_allow_skipping_batches_of_hit_lines"
+        }
+      ],
+      "verification_scope": "source_offline",
+      "limitations": "本地中性源码和受限读额度下复现；企业仓库环境及实际模型仍待验证。"
+    },
+    {
+      "id": "BUG-20261121-029",
+      "title": "按字符限额读取时，命中行本身被前方长行挤出",
+      "symptom": "在同一程序内搜索扣减位置，前置行耗尽字符额度，供应的读窗既没有命中的算式，也没有真正的外层条件。",
+      "root_cause": "读窗原先只按行数选取。修复按字符给命中行预留位置，无法一并供应的已定位守卫以可补读位置返回。",
+      "status": "fixed",
+      "evidence": [
+        "docs/reports/2026-11-21-local-source-grep-followup/README.md"
+      ],
+      "regressions": [
+        {
+          "kind": "python",
+          "test_id": "test_local_grep_guard_context.LocalGrepGuardContextTests.test_small_budget_keeps_hit_and_returns_unread_nested_and_else_header_locations"
+        }
+      ],
+      "verification_scope": "source_offline",
+      "limitations": "本地中性源码和受限读额度下复现；企业仓库环境及实际模型仍待验证。"
+    },
+    {
+      "id": "BUG-20261121-030",
+      "title": "报表文案占据已查实的扣费结论",
+      "symptom": "报表将 reserve refund 作为消息文字赋值后，万文件样例的扣费进度展示了多条报表文案。查实列表满时，后找到的扣减及其跳过条件无法进入列表。",
+      "root_cause": "原先将文字常量和程序名计入相关性，并按发现顺序保留前八条。现在按带条件的实际操作核对命中，真实扣款优先，并在后续查证中更新展示顺序。",
+      "status": "fixed",
+      "evidence": [
+        "docs/reports/2026-11-21-local-scale-deduction/dense-before.json",
+        "docs/reports/2026-11-21-local-scale-deduction/browser-dense-before.json",
+        "docs/reports/2026-11-21-local-scale-deduction/README.md"
+      ],
+      "regressions": [
+        {
+          "kind": "python",
+          "test_id": "test_local_scale_findings.LocalScaleFindingTests.test_workbench_shows_the_first_verified_debit_without_report_labels"
+        },
+        {
+          "kind": "python",
+          "test_id": "test_local_scale_findings.LocalScaleFindingTests.test_program_name_or_text_payload_alone_cannot_make_report_operations_a_deduction_rule"
+        },
+        {
+          "kind": "python",
+          "test_id": "test_local_scale_findings.LocalScaleFindingTests.test_new_guarded_debit_displaces_an_earlier_assignment_in_a_full_progress_snapshot"
+        }
+      ],
+      "verification_scope": "source_offline",
+      "limitations": "使用中性源码和受控模型。公司现场源码、真实模型和 Windows 设备的结果仍待验证。"
+    },
+    {
+      "id": "BUG-20261121-031",
+      "title": "已读到完整扣费路径后仍逐批重复请求相同答案",
+      "symptom": "含74份同词干扰程序的样例在第4次模型请求已收到答全三项的正文，系统直到第10次才结束。",
+      "root_cause": "候选路径分批处理，后续批次即使没有新线索也会触发模型重答。本地逐批复核原先的调查计划及证据，遇到未读原文、另一笔真实扣款或仍有疑问的候选就保留调查。",
+      "status": "fixed",
+      "evidence": [
+        "docs/reports/2026-11-21-local-scale-deduction/dense-before.json",
+        "docs/reports/2026-11-21-local-scale-deduction/README.md"
+      ],
+      "regressions": [
+        {
+          "kind": "python",
+          "test_id": "test_local_deduction_rule_batches.LocalDeductionRuleBatchTests.test_checked_deduction_exhausts_empty_batches_without_requesting_the_same_answer_again"
+        },
+        {
+          "kind": "python",
+          "test_id": "test_local_deduction_rule_batches.LocalDeductionRuleBatchTests.test_a_real_deduction_in_the_last_batch_still_reaches_the_model_and_stays_open"
+        },
+        {
+          "kind": "python",
+          "test_id": "test_local_deduction_rule_batches.LocalDeductionRuleBatchTests.test_time_reserve_during_local_batch_checks_retains_the_answer_and_pending_work"
+        },
+        {
+          "kind": "python",
+          "test_id": "test_local_deduction_rule_batches.LocalDeductionRuleBatchTests.test_already_supplied_complete_notice_programs_do_not_repeat_the_verified_answer"
+        },
+        {
+          "kind": "python",
+          "test_id": "test_local_deduction_rule_batches.LocalDeductionRuleBatchTests.test_every_report_counter_input_is_checked_before_finishing_on_the_first_complete_reply"
+        },
+        {
+          "kind": "python",
+          "test_id": "test_local_deduction_rule_batches.LocalDeductionRuleBatchTests.test_an_unexplained_amount_mixed_into_report_counters_still_reaches_the_model"
+        }
+      ],
+      "verification_scope": "source_offline",
+      "limitations": "使用中性源码和受控模型。公司现场源码、真实模型和 Windows 设备的结果仍待验证。"
+    },
+    {
+      "id": "BUG-20261121-032",
+      "title": "无关报表的页码减一使已答全的扣费题被标为部分回答",
+      "symptom": "已读到准备金和退款的顺序、跳过条件及余额结果，仍因报表中 PAGE-NO 的来源待查标为部分回答。带页码的万程序样例中原页面三次均复现。",
+      "root_cause": "原调查只保留输入字段名，无法区分扣款与报表页码。补充保存各原始字段所属的文件、版本与字段数量，逐项复核当前和早先批次。只有完整同版本源码证明该程序仅做报表操作时，才可排除其独立计数。",
+      "status": "fixed",
+      "evidence": [
+        "docs/reports/2026-11-21-local-scale-deduction/report-before.json",
+        "docs/reports/2026-11-21-local-scale-deduction/browser-report-number-before.json",
+        "docs/reports/2026-11-21-local-scale-deduction/README.md"
+      ],
+      "regressions": [
+        {
+          "kind": "python",
+          "test_id": "test_local_scale_report_gaps.LocalScaleReportGapTests.test_mixed_current_and_prior_inputs_close_only_for_the_verified_report_counter"
+        },
+        {
+          "kind": "python",
+          "test_id": "test_local_scale_report_gaps.LocalScaleReportGapTests.test_report_with_a_real_fee_stays_partial"
+        },
+        {
+          "kind": "python",
+          "test_id": "test_local_scale_report_gaps.LocalScaleReportGapTests.test_missing_stale_or_transformed_report_and_unknown_fields_remain_open"
+        },
+        {
+          "kind": "python",
+          "test_id": "test_local_scale_report_gaps.LocalScaleReportGapTests.test_report_storage_and_operations_must_be_presentation_only"
+        }
+      ],
+      "verification_scope": "source_offline",
+      "limitations": "样例验证已读取的静态调用路径。真实金额、公司源码、模型服务时延和目标 Windows 设备仍待现场核验。"
+    },
+    {
+      "id": "BUG-20261121-033",
+      "title": "已跟踪的测试文件偶尔未应用随后新增的 Git 转换规则",
+      "symptom": "全量回归的自定义文件转换用例间歇性失败。预期用作不一致对照的提交和工作目录都保留了相同字节。",
+      "root_cause": "测试在首次提交后配置文件转换规则，普通 git add 可能因文件状态未变而沿用既有索引。准备测试数据时显式对该测试文件重新应用当前规则，随后照常核实提交、工作目录及拒绝不匹配的结果。",
+      "status": "fixed",
+      "evidence": [
+        "docs/reports/2026-11-21-local-scale-deduction/first-regression-report.json",
+        "docs/reports/2026-11-21-local-scale-deduction/README.md"
+      ],
+      "regressions": [
+        {
+          "kind": "python",
+          "test_id": "test_online_git_identity.OnlineGitBlobIdentityTests.test_custom_clean_filter_cannot_certify_transformed_worktree_bytes"
+        }
+      ],
+      "verification_scope": "source_offline",
+      "limitations": "验证中性 Git 测试仓库的数据准备和既有字节不匹配检查。未改变在线或本地产品行为。"
+    },
+    {
+      "id": "BUG-20261201-001",
+      "title": "末级退款比较包含等号时仍保留旧草稿的跳过条件",
+      "symptom": "同一题只将末级退款比较由 < 改为 <=，旧草稿仍写相等时保留80。普通工作台交付了与三份已读原文矛盾的部分回答。",
+      "root_cause": "旧校验能识别草稿条件不符，却不能修正单一等号差异。修复只在三份原文闭合、程序身份唯一且草稿其他步骤可核对时，按源码重新生成条件和最终金额。",
+      "status": "fixed",
+      "evidence": [
+        "docs/reports/2026-12-01-windows-local-answers/accuracy-before.json",
+        "docs/reports/2026-12-01-windows-local-answers/accuracy-after.json"
+      ],
+      "regressions": [
+        {
+          "kind": "python",
+          "test_id": "test_local_deduction_boundaries.LocalDeductionBoundaryTests.test_workbench_corrects_strict_draft_when_equality_applies"
+        },
+        {
+          "kind": "python",
+          "test_id": "test_local_deduction_boundaries.LocalDeductionBoundaryTests.test_opposite_draft_boundary_is_replaced_only_for_a_complete_linked_path"
+        },
+        {
+          "kind": "python",
+          "test_id": "test_desktop_deduction_boundary_smoke.DesktopDeductionBoundarySmokeTests.test_compiled_smoke_contract_rejects_stale_equal_balance_and_repeated_deferral"
+        }
+      ],
+      "verification_scope": "source_offline",
+      "limitations": "普通本地工作台和中性源码的离线对照。公司模型、实际资料库和办公室设备仍需同包验证。"
+    },
+    {
+      "id": "BUG-20261201-002",
+      "title": "跨程序扣费算例把固定金额当作可任意赋值的输入",
+      "symptom": "源码明写扣10或10.25，完整答案却按20演算，给出错误的应收50。",
+      "root_cause": "旧算例固定使用20和80。现在区分源码数值和输入字段，使用十进制计算余款。各程序中同名输入无法区分时，保留规则并省去含混的数值例子。",
+      "status": "fixed",
+      "evidence": [
+        "docs/reports/2026-12-01-windows-local-answers/accuracy-before.json",
+        "docs/reports/2026-12-01-windows-local-answers/accuracy-after.json"
+      ],
+      "regressions": [
+        {
+          "kind": "python",
+          "test_id": "test_local_deduction_boundaries.LocalDeductionBoundaryTests.test_workbench_corrects_fixed_debit_arithmetic_including_decimals"
+        },
+        {
+          "kind": "python",
+          "test_id": "test_local_deduction_boundaries.LocalDeductionBoundaryTests.test_same_named_inputs_in_different_programs_get_no_conflicting_numeric_example"
+        }
+      ],
+      "verification_scope": "source_offline",
+      "limitations": "普通本地工作台和中性源码的离线对照。公司模型、实际资料库和办公室设备仍需同包验证。"
+    },
+    {
+      "id": "BUG-20261201-003",
+      "title": "两份扣费原件已齐时仍因一句源码不足重复等待模型",
+      "symptom": "两份原件、调用目标和金额路径均已查明，模型返回源码不足，工作台重复询问后才用已有原文给出答案。",
+      "root_cause": "模型报告证据不足时，普通问答先检查是否存在足以解释全部步骤的唯一原文路径，核对版本、范围及剩余调查工作。缺失或同名实现仍需继续调查。",
+      "status": "fixed",
+      "evidence": [
+        "docs/reports/2026-12-01-windows-local-answers/ready-before.json",
+        "docs/reports/2026-12-01-windows-local-answers/README.md"
+      ],
+      "regressions": [
+        {
+          "kind": "python",
+          "test_id": "test_local_source_shortage_latency.LocalSourceShortageLatencyTests.test_bare_shortage_does_not_trigger_another_call_after_full_deduction_proof"
+        },
+        {
+          "kind": "python",
+          "test_id": "test_local_source_shortage_latency.LocalSourceShortageLatencyTests.test_duplicate_callee_with_the_opposite_guard_keeps_investigating"
+        },
+        {
+          "kind": "python",
+          "test_id": "test_local_source_shortage_latency.LocalSourceShortageLatencyTests.test_missing_implementation_still_needs_more_evidence"
+        },
+        {
+          "kind": "python",
+          "test_id": "test_desktop_deduction_boundary_smoke.DesktopDeductionBoundarySmokeTests.test_compiled_smoke_contract_rejects_stale_equal_balance_and_repeated_deferral"
+        }
+      ],
+      "verification_scope": "source_offline",
+      "limitations": "普通本地工作台和中性源码的离线对照。公司模型、实际资料库和办公室设备仍需同包验证。"
     }
   ],
   "updated_at": "2026-11-21"

@@ -21,6 +21,7 @@ from urllib.parse import urlencode
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
+from tools.desktop_acceptance_deduction import run_deduction_check
 from tools.desktop_acceptance import digest, extract_package, inspect_package, source_provenance
 from tools.desktop_acceptance_runtime import (LoopbackProvider, NativeWorkbench, read_journal,
     require, sha256, supplied_pages, write_profile)
@@ -1141,9 +1142,12 @@ def run_checks(command, root, report=None):
     memory = run_round_evidence_check(command, root / "round-evidence", checks, observations)
     compaction = run_analysis_compaction_check(command, root / "analysis-compaction", checks, observations)
     sequence = run_sequence_selection_check(command, root / "sequence-selection", checks, observations)
-    return {"checks": checks, "observations": observations,
-        "synthetic_model_requests": len(provider.requests) + sum(result["synthetic_model_requests"]
-            for result in (independent, identity, followup, depth, memory, compaction, sequence)),
+    deductions = run_deduction_check(command, root / "local-deductions")
+    for variant in deductions:
+        checks["local_deduction_" + variant["variant"] + "_answer_and_citations"] = True
+    return {"checks": checks, "observations": observations, "local_deduction_cases": deductions,
+        "synthetic_model_requests": len(provider.requests) + sum(row["model_requests"] for row in deductions)
+            + sum(result["synthetic_model_requests"] for result in (independent, identity, followup, depth, memory, compaction, sequence)),
         "fixture_sha256": {**{name: sha256(source / name) for name in ("root.cbl", "decision.cbl", "caller.cbl")},
             **independent["fixture_sha256"], **identity["fixture_sha256"], **followup["fixture_sha256"], **depth["fixture_sha256"],
             **memory["fixture_sha256"], **compaction["fixture_sha256"], **sequence["fixture_sha256"]},
